@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aguadilla & Isabela Live Grocery Price Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    #map { height: 540px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    .tab-active { border-bottom: 2px solid #059669; color: #059669; font-weight: 600; }
+    .tab-inactive { border-bottom: 2px solid transparent; color: #64748b; }
+    .tab-inactive:hover { color: #0f172a; }
+    .row-excluded { opacity: 0.48; background-color: #f8fafc; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-4 gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Puerto Rico Live Grocery Price Tracker</h1>
+          <p class="text-xs text-slate-500">Live Scrapers: FreshMart (Plaza Victoria) &amp; Pueblo (Aguadilla Mall / Shopping Ctr)</p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btn-sync" onclick="syncAllStores()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm">
+            Sync Live Prices (FreshMart + Pueblo)
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex gap-8 -mb-px">
+        <button id="tab-comparison" onclick="switchTab('comparison')" class="tab-active py-3 text-sm transition-colors">
+          Price Comparison
+        </button>
+        <button id="tab-add" onclick="switchTab('add')" class="tab-inactive py-3 text-sm transition-colors">
+          Add Items
+        </button>
+        <button id="tab-map" onclick="switchTab('map')" class="tab-inactive py-3 text-sm transition-colors">
+          Store Map
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div id="status-banner" class="hidden mb-5 px-4 py-3 rounded-lg text-xs font-medium border flex items-center justify-between">
+      <span id="status-text"></span>
+      <button onclick="document.getElementById('status-banner').classList.add('hidden')" class="ml-4 underline">Dismiss</button>
+    </div>
+
+    <!-- TAB 1: PRICE COMPARISON -->
+    <section id="view-comparison" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="summary-cards"></div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Basket Selection:</span>
+          <button onclick="setAllBasket(true)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Check All</button>
+          <button onclick="setAllBasket(false)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Uncheck All</button>
+          <span id="basket-count-label" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0 of 0 in basket</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-500">Display Mode:</span>
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
+            <button id="mode-item" onclick="setPriceMode('item')" class="px-3 py-1 text-xs font-medium rounded-md bg-white shadow-sm text-slate-900">Item Price</button>
+            <button id="mode-unit" onclick="setPriceMode('unit')" class="px-3 py-1 text-xs font-medium rounded-md text-slate-600">Normalized Unit ($/oz)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50" id="comparison-thead"></thead>
+            <tbody id="comparison-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-200 font-semibold" id="comparison-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADD ITEMS -->
+    <section id="view-add" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900">Live Store Product Search</h2>
+        <p class="text-xs text-slate-500 mt-1">Queries FreshMart and Pueblo live for matching items, then lets you prune, combine across stores, and save to <code>shopping_list.json</code>.</p>
+
+        <form onsubmit="handleLiveSearch(event)" class="mt-4 flex flex-col sm:flex-row gap-3">
+          <input
+            type="text"
+            id="new-item-query"
+            placeholder="Search live inventory (e.g., oat milk, tofu, black beans, avocados)..."
+            class="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            required
+          />
+          <button id="btn-search" type="submit" class="px-5 py-2.5 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+            Search Live Stores
+          </button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live Store Matches</h3>
+          <div id="search-candidates" class="space-y-3">
+            <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
+              Search above to fetch real-time product matches from FreshMart and Pueblo.
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm sticky top-24">
+            <h3 class="text-sm font-bold text-slate-900">Confirm New Shopping List Item</h3>
+            <p id="confirm-subtitle" class="text-xs text-slate-500 mt-1">Select a live match (or check multiple to combine) on the left to confirm and save.</p>
+
+            <form id="confirm-form" onsubmit="confirmAddItem(event)" class="hidden mt-4 space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Display Name</label>
+                <input type="text" id="conf-name" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Sync Search Query (used by scrapers)</label>
+                <input type="text" id="conf-search-text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Base Qty</label>
+                  <input type="number" step="0.01" id="conf-qty" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Unit</label>
+                  <select id="conf-unit" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                    <option value="oz">oz (weight)</option>
+                    <option value="fl_oz">fl_oz (volume)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">UPC / PLU</label>
+                  <input type="text" id="conf-upc" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Fetched Store Prices ($)</label>
+                <div id="conf-store-prices" class="grid grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="conf-in-basket" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <label for="conf-in-basket" class="text-xs text-slate-700">Include in active basket immediately</label>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                Save to shopping_list.json
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STORE MAP -->
+    <section id="view-map" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 space-y-3" id="store-sidebar"></div>
+        <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+          <div id="map"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let STORES = [];
+    let SHOPPING_LIST = [];
+    let priceMode = "item";
+    let mapInstance = null;
+    let mapMarkers = {};
+    let currentCandidates = [];
+    let selectedCandidateIndices = new Set();
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      STORES = data.stores || [];
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+    }
+
+    function showStatus(msg, type = "info") {
+      const banner = document.getElementById("status-banner");
+      const text = document.getElementById("status-text");
+      banner.className = "mb-5 px-4 py-3 rounded-lg text-xs font-medium border flex items-center justify-between ";
+      banner.className += type === "success"
+        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+        : type === "error"
+          ? "bg-rose-50 border-rose-200 text-rose-800"
+          : "bg-sky-50 border-sky-200 text-sky-800";
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+    }
+
+    function getEffectivePrice(entry) {
+      if (!entry || entry.price == null) return null;
+      return entry.salePrice != null && entry.salePrice > 0 ? entry.salePrice : entry.price;
+    }
+
+    function calculateTotals() {
+      const activeItems = SHOPPING_LIST.filter(i => i.in_basket);
+      const storeTotals = {};
+      STORES.forEach(s => storeTotals[s.id] = { total: 0, matchedCount: 0 });
+
+      let splitTotal = 0;
+
+      activeItems.forEach(item => {
+        let minItemPrice = Infinity;
+        STORES.forEach(store => {
+          const entry = item.prices?.[store.id];
+          const eff = getEffectivePrice(entry);
+          if (eff != null && entry?.inStock !== false) {
+            storeTotals[store.id].total += eff;
+            storeTotals[store.id].matchedCount += 1;
+            if (eff < minItemPrice) minItemPrice = eff;
+          }
+        });
+        if (minItemPrice < Infinity) splitTotal += minItemPrice;
+      });
+
+      return { activeItems, storeTotals, splitTotal };
+    }
+
+    function renderAll() {
+      renderTableHeaders();
+      renderComparisonTable();
+      renderSummaryCards();
+      renderStoreSidebar();
+      if (mapInstance) renderMapMarkers();
+    }
+
+    function renderSummaryCards() {
+      const { activeItems, storeTotals, splitTotal } = calculateTotals();
+      const container = document.getElementById("summary-cards");
+
+      const storesWithData = STORES.filter(s => storeTotals[s.id].matchedCount > 0);
+      let bestStore = null;
+      let bestStoreTotal = Infinity;
+
+      storesWithData.forEach(s => {
+        if (storeTotals[s.id].total < bestStoreTotal) {
+          bestStoreTotal = storeTotals[s.id].total;
+          bestStore = s;
+        }
+      });
+
+      const savings = bestStore ? Math.max(0, bestStoreTotal - splitTotal) : 0;
+
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Checked Basket Items</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${activeItems.length} <span class="text-sm font-normal text-slate-400">/ ${SHOPPING_LIST.length}</span></div>
+          <div class="text-xs text-slate-500 mt-1">Toggle checkboxes below to recalculate</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Best Single-Store Total</div>
+          <div class="text-2xl font-bold text-emerald-700 mt-1">${bestStore ? "$" + bestStoreTotal.toFixed(2) : "—"}</div>
+          <div class="text-xs text-slate-600 mt-1">${bestStore ? `${bestStore.shortName} (${storeTotals[bestStore.id].matchedCount}/${activeItems.length} matched)` : "Click Sync Live Prices to fetch"}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Optimal Split-Store Total</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">$${splitTotal.toFixed(2)}</div>
+          <div class="text-xs text-emerald-600 mt-1">Saves $${savings.toFixed(2)} vs. best single store</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500">Active Scrapers</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${STORES.filter(s => s.scraper).length} <span class="text-sm font-normal text-slate-400">/ ${STORES.length} stores</span></div>
+          <div class="text-xs text-slate-500 mt-1">FreshMart &amp; Pueblo enabled</div>
+        </div>
+      `;
+    }
+
+    function renderTableHeaders() {
+      const allChecked = SHOPPING_LIST.length > 0 && SHOPPING_LIST.every(i => i.in_basket);
+      document.getElementById("comparison-thead").innerHTML = `
+        <tr>
+          <th class="px-4 py-3 text-left w-10">
+            <input type="checkbox" ${allChecked ? "checked" : ""} onchange="setAllBasket(this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
+          </th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Product &amp; Target Size</th>
+          ${STORES.map(s => `
+            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <div>${s.shortName}</div>
+              <div class="text-[10px] font-normal text-slate-400">${s.scraper ? "LIVE SCRAPER" : "PENDING SCRAPER"}</div>
+            </th>
+          `).join("")}
+          <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-16">Remove</th>
+        </tr>
+      `;
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById("comparison-tbody");
+      const tfoot = document.getElementById("comparison-tfoot");
+      const { activeItems, storeTotals } = calculateTotals();
+
+      document.getElementById("basket-count-label").textContent = `${activeItems.length} of ${SHOPPING_LIST.length} in basket`;
+
+      tbody.innerHTML = SHOPPING_LIST.map(item => {
+        let lowest = Infinity;
+        STORES.forEach(s => {
+          const entry = item.prices?.[s.id];
+          const eff = getEffectivePrice(entry);
+          if (eff != null && entry?.inStock !== false && eff < lowest) lowest = eff;
+        });
+
+        const storeCells = STORES.map(s => {
+          const entry = item.prices?.[s.id];
+          const eff = getEffectivePrice(entry);
+          if (eff == null) {
+            return `<td class="px-4 py-3.5 text-right text-xs text-slate-400">${s.scraper ? "Not synced" : "—"}</td>`;
+          }
+
+          const isLowest = eff === lowest && entry?.inStock !== false;
+          const isOOS = entry?.inStock === false;
+          const displayVal = priceMode === "unit"
+            ? `$${(eff / item.target_base_qty).toFixed(3)}/${item.target_base_unit}`
+            : `$${eff.toFixed(2)}`;
+
+          return `
+            <td class="px-4 py-3.5 text-right whitespace-nowrap ${isLowest ? "bg-emerald-50/70" : ""}">
+              <div class="font-semibold ${isOOS ? "line-through text-slate-400" : isLowest ? "text-emerald-700" : "text-slate-800"}">
+                ${displayVal}
+              </div>
+              ${entry.salePrice && priceMode === "item" ? `<div class="text-[11px] text-slate-400 line-through">$${entry.price.toFixed(2)}</div>` : ""}
+              ${entry.matchedBy ? `<div class="text-[10px] text-slate-400">${entry.matchedBy}</div>` : ""}
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="${item.in_basket ? "hover:bg-slate-50/80" : "row-excluded"} transition-colors">
+            <td class="px-4 py-3.5">
+              <input type="checkbox" ${item.in_basket ? "checked" : ""} onchange="toggleItemBasket('${item.item_key}', this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="font-medium text-slate-900 flex items-center gap-2">
+                <span>${item.display_name || item.item_key}</span>
+                ${!item.in_basket ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">EXCLUDED</span>` : ""}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                Target: ${item.target_base_qty} ${item.target_base_unit} · Code: <span class="font-mono">${item.upc_or_plu || "N/A"}</span>
+              </div>
+            </td>
+            ${storeCells}
+            <td class="px-4 py-3.5 text-center">
+              <button onclick="deleteItem('${item.item_key}')" title="Delete from list" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-2 py-1">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="px-4 py-3.5"></td>
+          <td class="px-4 py-3.5 text-xs uppercase tracking-wider text-slate-600">Checked Basket Total (${activeItems.length} items)</td>
+          ${STORES.map(s => `
+            <td class="px-4 py-3.5 text-right text-base text-slate-900">
+              ${storeTotals[s.id].matchedCount > 0 ? "$" + storeTotals[s.id].total.toFixed(2) : "—"}
+            </td>
+          `).join("")}
+          <td></td>
+        </tr>
+      `;
+    }
+
+    async function syncAllStores() {
+      const btn = document.getElementById("btn-sync");
+      btn.textContent = "Scraping FreshMart & Pueblo...";
+      btn.disabled = true;
+      showStatus("Running live scrapers across FreshMart (Plaza Victoria) and Pueblo...", "info");
+
+      try {
+        const res = await fetch("/api/sync", { method: "POST" });
+        const data = await res.json();
+        SHOPPING_LIST = data.items || [];
+        renderAll();
+        showStatus(`Sync complete: matched ${data.matched_entries} store price entries and saved to shopping_list.json.`, "success");
+      } catch (err) {
+        showStatus("Scraper sync failed: " + err.message, "error");
+      } finally {
+        btn.textContent = "Sync Live Prices (FreshMart + Pueblo)";
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleItemBasket(itemKey, inBasket) {
+      const res = await fetch(`/api/items/${encodeURIComponent(itemKey)}/basket`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ in_basket: inBasket })
+      });
+      const data = await res.json();
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+    }
+
+    async function setAllBasket(inBasket) {
+      const res = await fetch("/api/basket/all", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ in_basket: inBasket })
+      });
+      const data = await res.json();
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+    }
+
+    async function deleteItem(itemKey) {
+      const res = await fetch(`/api/items/${encodeURIComponent(itemKey)}`, { method: "DELETE" });
+      const data = await res.json();
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+    }
+
+    function setPriceMode(mode) {
+      priceMode = mode;
+      document.getElementById("mode-item").className = mode === "item"
+        ? "px-3 py-1 text-xs font-medium rounded-md bg-white shadow-sm text-slate-900"
+        : "px-3 py-1 text-xs font-medium rounded-md text-slate-600";
+      document.getElementById("mode-unit").className = mode === "unit"
+        ? "px-3 py-1 text-xs font-medium rounded-md bg-white shadow-sm text-slate-900"
+        : "px-3 py-1 text-xs font-medium rounded-md text-slate-600";
+      renderComparisonTable();
+    }
+
+    // Live Search & Add Item Workflow
+    async function handleLiveSearch(e) {
+      e.preventDefault();
+      const query = document.getElementById("new-item-query").value.trim();
+      if (!query) return;
+
+      const btn = document.getElementById("btn-search");
+      const container = document.getElementById("search-candidates");
+      btn.textContent = "Searching...";
+      btn.disabled = true;
+      selectedCandidateIndices.clear();
+      container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">Querying FreshMart and Pueblo live...</div>`;
+
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        currentCandidates = data.candidates || [];
+
+        currentCandidates.push({
+          name: query.replace(/\b\w/g, l => l.toUpperCase()),
+          searchText: query.toLowerCase(),
+          upc_or_plu: "",
+          target_base_qty: 16.0,
+          target_base_unit: "oz",
+          prices: {},
+          isManualFallback: true
+        });
+
+        renderSearchCandidates();
+      } catch (err) {
+        container.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-700">Search error: ${err.message}</div>`;
+      } finally {
+        btn.textContent = "Search Live Stores";
+        btn.disabled = false;
+      }
+    }
+
+    function toggleCandidateMerge(idx, checked) {
+      if (checked) selectedCandidateIndices.add(idx);
+      else selectedCandidateIndices.delete(idx);
+      renderSearchCandidates();
+    }
+
+    function dismissCandidate(idx) {
+      currentCandidates.splice(idx, 1);
+
+      const updatedSelection = new Set();
+      selectedCandidateIndices.forEach(selectedIdx => {
+        if (selectedIdx < idx) updatedSelection.add(selectedIdx);
+        else if (selectedIdx > idx) updatedSelection.add(selectedIdx - 1);
+      });
+      selectedCandidateIndices = updatedSelection;
+
+      renderSearchCandidates();
+    }
+
+    function dismissSelectedCandidates() {
+      if (!selectedCandidateIndices.size) return;
+      currentCandidates = currentCandidates.filter((_, idx) => !selectedCandidateIndices.has(idx));
+      selectedCandidateIndices.clear();
+      renderSearchCandidates();
+    }
+
+    function combineSelectedCandidates() {
+      const indices = Array.from(selectedCandidateIndices).sort((a, b) => a - b);
+      if (!indices.length) return;
+
+      const merged = {
+        name: currentCandidates[indices[0]].name,
+        searchText: document.getElementById("new-item-query").value.trim().toLowerCase(),
+        upc_or_plu: "",
+        target_base_qty: currentCandidates[indices[0]].target_base_qty,
+        target_base_unit: currentCandidates[indices[0]].target_base_unit,
+        prices: {}
+      };
+
+      indices.forEach(i => {
+        const c = currentCandidates[i];
+        if (!merged.upc_or_plu && c.upc_or_plu) merged.upc_or_plu = c.upc_or_plu;
+        Object.entries(c.prices || {}).forEach(([sid, priceObj]) => {
+          if (!merged.prices[sid]) merged.prices[sid] = priceObj;
+        });
+      });
+
+      populateConfirmForm(merged);
+    }
+
+    function renderSearchCandidates() {
+      const container = document.getElementById("search-candidates");
+
+      if (!currentCandidates.length) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
+            All search candidates dismissed. Search again above to fetch new matches.
+          </div>
+        `;
+        return;
+      }
+
+      const actionBar = selectedCandidateIndices.size > 0
+        ? `<div class="bg-slate-100 border border-slate-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+             <span class="text-xs font-medium text-slate-700">${selectedCandidateIndices.size} candidate(s) checked</span>
+             <div class="flex items-center gap-2">
+               <button onclick="dismissSelectedCandidates()" class="px-3 py-1.5 text-xs font-semibold bg-white text-rose-600 border border-rose-200 rounded-lg hover:bg-rose-50">
+                 Remove Checked
+               </button>
+               ${selectedCandidateIndices.size > 1 ? `
+                 <button onclick="combineSelectedCandidates()" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                   Combine &amp; Confirm Selected
+                 </button>
+               ` : ""}
+             </div>
+           </div>`
+        : "";
+
+      container.innerHTML = actionBar + currentCandidates.map((cand, idx) => {
+        const isChecked = selectedCandidateIndices.has(idx);
+        const priceTags = STORES.map(s => {
+          const entry = cand.prices?.[s.id];
+          const eff = getEffectivePrice(entry);
+          return `<span class="text-xs px-2 py-0.5 rounded ${eff != null ? "bg-emerald-50 text-emerald-800 font-medium" : "bg-slate-100 text-slate-500"}">${s.shortName}: ${eff != null ? "$" + eff.toFixed(2) : "—"}</span>`;
+        }).join(" ");
+
+        return `
+          <div class="bg-white border ${isChecked ? "border-emerald-500 ring-1 ring-emerald-500" : "border-slate-200 hover:border-emerald-400"} rounded-xl p-4 shadow-sm flex items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCandidateMerge(${idx}, this.checked)" title="Check to combine or bulk remove" class="mt-1 rounded text-emerald-600 focus:ring-emerald-500" />
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-sm text-slate-900">${cand.name}</span>
+                  ${cand.isManualFallback ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Custom Entry</span>` : ""}
+                </div>
+                <div class="text-xs text-slate-500">Inferred Size: ${cand.target_base_qty} ${cand.target_base_unit} ${cand.upc_or_plu ? "· Code: " + cand.upc_or_plu : ""}</div>
+                <div class="flex flex-wrap gap-1.5 pt-1">${priceTags}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="selectCandidate(${idx})" class="px-3.5 py-2 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors">
+                Select
+              </button>
+              <button onclick="dismissCandidate(${idx})" title="Remove from search results" class="px-2.5 py-2 text-xs font-semibold bg-slate-50 text-slate-500 border border-slate-200 rounded-lg hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCandidate(idx) {
+      const cand = {
+        ...currentCandidates[idx],
+        searchText: document.getElementById("new-item-query").value.trim().toLowerCase() || currentCandidates[idx].searchText
+      };
+      populateConfirmForm(cand);
+    }
+
+    function populateConfirmForm(cand) {
+      document.getElementById("confirm-subtitle").textContent = "Verify product name, sync search term, and store prices:";
+      document.getElementById("confirm-form").classList.remove("hidden");
+
+      document.getElementById("conf-name").value = cand.name;
+      document.getElementById("conf-search-text").value = cand.searchText || cand.name.toLowerCase();
+      document.getElementById("conf-qty").value = cand.target_base_qty;
+      document.getElementById("conf-unit").value = cand.target_base_unit;
+      document.getElementById("conf-upc").value = cand.upc_or_plu || "";
+
+      document.getElementById("conf-store-prices").innerHTML = STORES.map(s => {
+        const eff = getEffectivePrice(cand.prices?.[s.id]);
+        return `
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-0.5">${s.shortName}</label>
+            <input type="number" step="0.01" data-store-id="${s.id}" value="${eff ?? ""}" placeholder="0.00" class="conf-price-input w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function confirmAddItem(e) {
+      e.preventDefault();
+      const name = document.getElementById("conf-name").value.trim();
+      const searchText = document.getElementById("conf-search-text").value.trim().toLowerCase();
+      const qty = parseFloat(document.getElementById("conf-qty").value) || 1;
+      const unit = document.getElementById("conf-unit").value;
+      const upc = document.getElementById("conf-upc").value.trim();
+      const inBasket = document.getElementById("conf-in-basket").checked;
+
+      const prices = {};
+      document.querySelectorAll(".conf-price-input").forEach(input => {
+        const sid = input.dataset.storeId;
+        const val = parseFloat(input.value);
+        if (!isNaN(val) && val > 0) {
+          prices[sid] = { price: val, salePrice: null, inStock: true, matchedBy: "confirmed_search" };
+        }
+      });
+
+      const res = await fetch("/api/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: name,
+          searchText: searchText,
+          upc_or_plu: upc,
+          target_base_qty: qty,
+          target_base_unit: unit,
+          in_basket: inBasket,
+          prices
+        })
+      });
+
+      const data = await res.json();
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+      switchTab("comparison");
+      showStatus(`Saved "${name}" directly to shopping_list.json.`, "success");
+    }
+
+    // Store Map Helpers (supports chains with multiple physical branches)
+    function getAllMapLocations() {
+      const pins = [];
+      STORES.forEach(store => {
+        if (Array.isArray(store.locations) && store.locations.length > 0) {
+          store.locations.forEach(loc => {
+            pins.push({
+              pinId: loc.location_id,
+              storeId: store.id,
+              name: loc.name,
+              address: loc.address,
+              lat: Number(loc.lat),
+              lng: Number(loc.lng),
+              color: loc.color || store.color
+            });
+          });
+        } else {
+          pins.push({
+            pinId: store.id,
+            storeId: store.id,
+            name: store.name,
+            address: store.address,
+            lat: Number(store.lat),
+            lng: Number(store.lng),
+            color: store.color
+          });
+        }
+      });
+      return pins;
+    }
+
+    function renderStoreSidebar() {
+      const { storeTotals, activeItems } = calculateTotals();
+      const pins = getAllMapLocations();
+
+      document.getElementById("store-sidebar").innerHTML = pins.map(pin => {
+        const stats = storeTotals[pin.storeId] || { total: 0, matchedCount: 0 };
+        return `
+          <div onclick="focusStoreOnMap('${pin.pinId}')" class="bg-white border border-slate-200 hover:border-emerald-400 rounded-xl p-4 shadow-sm cursor-pointer transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-900">${pin.name}</span>
+              <span class="w-3 h-3 rounded-full" style="background:${pin.color}"></span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${pin.address}</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Checked Basket (${stats.matchedCount}/${activeItems.length} matched):</span>
+              <span class="font-bold text-slate-900">${stats.matchedCount > 0 ? "$" + stats.total.toFixed(2) : "—"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function initMap() {
+      if (mapInstance) {
+        mapInstance.invalidateSize();
+        renderMapMarkers();
+        return;
+      }
+      mapInstance = L.map("map").setView([18.438, -67.105], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(mapInstance);
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      if (!mapInstance) return;
+      Object.values(mapMarkers).forEach(m => mapInstance.removeLayer(m));
+      mapMarkers = {};
+
+      const { storeTotals, activeItems } = calculateTotals();
+      const pins = getAllMapLocations();
+      const bounds = [];
+
+      pins.forEach(pin => {
+        const stats = storeTotals[pin.storeId] || { total: 0, matchedCount: 0 };
+        const icon = L.divIcon({
+          html: `<div style="background:${pin.color};width:18px;height:18px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+          className: "",
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+
+        const marker = L.marker([pin.lat, pin.lng], { icon }).addTo(mapInstance);
+        const totalText = stats.matchedCount > 0 ? `$${stats.total.toFixed(2)}` : "Not synced yet";
+        marker.bindPopup(`
+          <div style="min-width:190px">
+            <strong>${pin.name}</strong><br/>
+            <span style="font-size:11px;color:#64748b">${pin.address}</span><br/>
+            <div style="margin-top:6px;font-size:12px;">
+              Checked Basket (${stats.matchedCount}/${activeItems.length}): <strong>${totalText}</strong>
+            </div>
+          </div>
+        `);
+        mapMarkers[pin.pinId] = marker;
+        bounds.push([pin.lat, pin.lng]);
+      });
+
+      if (bounds.length) mapInstance.fitBounds(bounds, { padding: [40, 40] });
+    }
+
+    function focusStoreOnMap(pinId) {
+      const pin = getAllMapLocations().find(p => p.pinId === pinId);
+      if (!pin || !mapInstance) return;
+      mapInstance.setView([pin.lat, pin.lng], 15);
+      if (mapMarkers[pinId]) mapMarkers[pinId].openPopup();
+    }
+
+    function switchTab(tabName) {
+      ["comparison", "add", "map"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`tab-${t}`).className = t === tabName
+          ? "tab-active py-3 text-sm transition-colors"
+          : "tab-inactive py-3 text-sm transition-colors";
+      });
+      if (tabName === "map") setTimeout(initMap, 50);
+    }
+
+    window.addEventListener("DOMContentLoaded", loadState);
+  </script>
+</body>
+</html>

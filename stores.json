@@ -1,0 +1,69 @@
+{
+  "stores": [
+    {
+      "id": "freshmart_807",
+      "shortName": "FreshMart",
+      "name": "FreshMart - Plaza Victoria",
+      "address": "CARR 2 KM 129.5 PLAZA VICTORIA MALL, Aguadilla, 00603, Puerto Rico",
+      "lat": 18.40852358152506,
+      "lng": -67.15191492899706,
+      "color": "#16a34a",
+      "scraper": {
+        "type": "freshmart_noq",
+        "store_id": "807",
+        "storefront_url": "https://online.freshmartpr.com",
+        "endpoint": "https://production-us-1.noq-servers.net/api/v1/application/stores/807/products",
+        "pagination": {
+          "take": 40,
+          "featuredproducttake": 7,
+          "max_pages": 3
+        },
+        "default_payload": {
+          "useFuzzyMatching": false
+        }
+      }
+    },
+    {
+      "id": "pueblo",
+      "shortName": "Pueblo",
+      "name": "Supermercados Pueblo (Aguadilla)",
+      "address": "Aguadilla Mall & Aguadilla Shopping Center, Aguadilla, 00603, Puerto Rico",
+      "lat": 18.424696121127372,
+      "lng": -67.1497107293697,
+      "color": "#dc2626",
+      "locations": [
+        {
+          "location_id": "pueblo_mall",
+          "name": "Pueblo - Aguadilla Mall",
+          "address": "Aguadilla Mall, Aguadilla, 00603, Puerto Rico",
+          "lat": 18.424696121127372,
+          "lng": -67.1497107293697,
+          "color": "#dc2626"
+        },
+        {
+          "location_id": "pueblo_sc",
+          "name": "Pueblo - Aguadilla Shopping Center",
+          "address": "Aguadilla Shopping Center CVV5+JC, Aguadilla, 00603, Puerto Rico",
+          "lat": 18.444110053437903,
+          "lng": -67.14126956815845,
+          "color": "#ea580c"
+        }
+      ],
+      "scraper": {
+        "type": "pueblo_web",
+        "base_url": "https://www.puebloweb.com",
+        "store_label": "Aguadilla Mall"
+      }
+    },
+    {
+      "id": "walmart_isabela",
+      "shortName": "Walmart Isabela",
+      "name": "Walmart - Isabela",
+      "address": "3535 Ave Militar Ste 193, Isabela, 00662, Puerto Rico",
+      "lat": 18.468206770940885,
+      "lng": -67.02274226698796,
+      "color": "#2563eb",
+      "scraper": null
+    }
+  ]
+}

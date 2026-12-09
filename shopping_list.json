@@ -1,0 +1,212 @@
+{
+  "items": [
+    {
+      "item_key": "yukon_gold_potatoes_5lb",
+      "display_name": "Yukon Gold Potatoes (5 lb)",
+      "searchText": "potatoes",
+      "preferred_id": "b0cb508b-1f3b-4ec1-9b30-b00a00f357a1",
+      "upc_or_plu": "4526",
+      "match_name_contains": ["yukon", "5lb"],
+      "unit_type": "weight",
+      "target_base_qty": 80.0,
+      "target_base_unit": "oz",
+      "in_basket": true,
+      "prices": {
+        "pueblo_mall": {
+          "price": 5.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN GIANT MINUTE MASHERS YELLOW POTATOES 16 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "pueblo_sc": {
+          "price": 5.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN GIANT MINUTE MASHERS YELLOW POTATOES 16 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "freshmart_807": {
+          "price": 4.79,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "preferred_id",
+          "matchedName": "Papa Yukon Gold 5lb",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        },
+        "pueblo": {
+          "price": 5.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN GIANT MINUTE MASHERS YELLOW POTATOES 16 OZ",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    },
+    {
+      "item_key": "almond_milk_unsweetened_vanilla_64oz",
+      "display_name": "Almond Breeze Unsweetened Vanilla (64 fl oz)",
+      "searchText": "almond milk",
+      "preferred_id": "50849562-7d8f-4f6d-a36e-b00a00f364f3",
+      "upc_or_plu": "00041570056189",
+      "match_name_contains": [
+        "almond breeze",
+        "unsweetened vanilla",
+        "half gallon"
+      ],
+      "unit_type": "volume",
+      "target_base_qty": 64.0,
+      "target_base_unit": "fl_oz",
+      "in_basket": true,
+      "prices": {
+        "pueblo_mall": {
+          "price": 3.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "SILK ALMOND ORIGINAL MILK 32.0 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "pueblo_sc": {
+          "price": 3.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "SILK ALMOND ORIGINAL MILK 32.0 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "freshmart_807": {
+          "price": 5.45,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "preferred_id",
+          "matchedName": "Almond Breeze Dairy-Free Unsweetened Vanilla Almondmilk, half gallon (1.89 l)",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        },
+        "pueblo": {
+          "price": 3.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "SILK ALMOND ORIGINAL MILK 32.0 OZ",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    },
+    {
+      "item_key": "just_egg_folded_4ct_8oz",
+      "display_name": "JUST Egg Folded (4 ct / 8 oz)",
+      "searchText": "just egg",
+      "preferred_id": "489214fc-b1b6-41a4-80aa-b00a00f35a27",
+      "upc_or_plu": "00191011000872",
+      "match_name_contains": ["just egg", "folded", "2 oz"],
+      "unit_type": "weight",
+      "target_base_qty": 8.0,
+      "target_base_unit": "oz",
+      "in_basket": true,
+      "prices": {
+        "freshmart_807": {
+          "price": 6.79,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "preferred_id",
+          "matchedName": "Just Egg Folded Eggs, 4 - 2 oz (227 g)",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    },
+    {
+      "item_key": "follow_your_heart_american_slices_7oz",
+      "display_name": "Follow Your Heart American Slices (7 oz)",
+      "searchText": "follow your heart",
+      "preferred_id": "3c159635-c866-478e-8bdf-b00a00f36a76",
+      "upc_or_plu": "00049568220277",
+      "match_name_contains": ["follow your heart", "american", "7 oz"],
+      "unit_type": "weight",
+      "target_base_qty": 7.0,
+      "target_base_unit": "oz",
+      "in_basket": true,
+      "prices": {
+        "freshmart_807": {
+          "price": 5.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "preferred_id",
+          "matchedName": "Follow Your Heart Dairy Free Vegan American Style Sliced Cheese, 10 slices [7 oz (200 g)]",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    },
+    {
+      "item_key": "made_with_organic_garbanzo_beans_15oz",
+      "display_name": "Organic Garbanzo Beans (15 oz)",
+      "searchText": "garbanzo beans",
+      "preferred_id": "ae32b63f-a4ed-4aa9-91ea-b00a00f36f7d",
+      "upc_or_plu": "00814343020294",
+      "match_name_contains": ["garbanzo", "organic", "15 oz"],
+      "unit_type": "weight",
+      "target_base_qty": 15.0,
+      "target_base_unit": "oz",
+      "in_basket": true,
+      "prices": {
+        "pueblo_mall": {
+          "price": 1.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN VALLEY GARBANZOS BEANS 15 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "pueblo_sc": {
+          "price": 1.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN VALLEY GARBANZOS BEANS 15 OZ",
+          "updatedAt": "2026-12-09T00:52:47.213911+00:00"
+        },
+        "freshmart_807": {
+          "price": 1.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "preferred_id",
+          "matchedName": "Made With Garbanzo Beans, Organic, 15 oz (425 g)",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        },
+        "pueblo": {
+          "price": 1.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "search_token_fallback",
+          "matchedName": "GREEN VALLEY GARBANZOS BEANS 15 OZ",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    },
+    {
+      "item_key": "just_egg_eggs_from_plants__16_oz__1_lb__454g_6",
+      "display_name": "Just Egg Eggs from Plants, 16 oz (1 lb) 454g",
+      "searchText": "just egg eggs from plants, 16 oz (1 lb) 454g",
+      "preferred_id": null,
+      "upc_or_plu": "",
+      "match_name_contains": ["just", "egg", "eggs"],
+      "unit_type": "weight",
+      "target_base_qty": 16.0,
+      "target_base_unit": "oz",
+      "in_basket": true,
+      "prices": {
+        "freshmart_807": {
+          "price": 9.29,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "match_name_contains",
+          "matchedName": "Just Egg Eggs from Plants, 16 oz (1 lb) 454g",
+          "updatedAt": "2026-12-09T01:05:54.443581+00:00"
+        }
+      }
+    }
+  ]
+}
