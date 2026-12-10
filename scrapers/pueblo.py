@@ -187,7 +187,23 @@ class PuebloScraper:
         seen_names = set()
         price_pattern = re.compile(r"\$\s*(\d+\.\d{2})")
 
+        ui_noise_phrases = (
+            "recogido:",
+            "seleccionar fecha",
+            "iniciar sesión",
+            "iniciar sesion",
+            "añadir al carrito",
+            "mi carrito",
+            "ver carrito",
+            "pasillo virtual",
+            "pueblo points",
+        )
+
         for card in soup.find_all(["div", "article", "li"]):
+            # Skip site header, navigation bar, and footer containers
+            if card.find_parent(["header", "nav", "footer"]):
+                continue
+
             # Skip grid/row wrappers that contain more than 1 product quantity input
             if len(card.find_all("input")) > 1:
                 continue
@@ -197,6 +213,12 @@ class PuebloScraper:
                 continue
 
             joined = " ".join(lines)
+            lower_joined = joined.lower()
+
+            # Reject header/pickup/login chrome
+            if any(noise in lower_joined for noise in ui_noise_phrases):
+                continue
+
             prices = price_pattern.findall(joined)
             if not prices or len(prices) > 2:
                 continue
@@ -213,6 +235,10 @@ class PuebloScraper:
             numeric_prices = [float(p) for p in prices]
             reg_price = max(numeric_prices)
             sale_price = min(numeric_prices) if len(numeric_prices) == 2 and min(numeric_prices) < reg_price else None
+
+            # Ignore $0.00 empty mini-cart subtotals
+            if reg_price <= 0:
+                continue
 
             candidates.append(
                 RawCandidate(

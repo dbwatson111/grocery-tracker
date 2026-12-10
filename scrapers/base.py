@@ -3,26 +3,12 @@ from dataclasses import asdict, dataclass
 from typing import Any, Dict, List, Optional
 
 UNIT_CONVERSIONS = {
-    "lb": 16.0,
-    "lbs": 16.0,
-    "pound": 16.0,
-    "pounds": 16.0,
-    "oz": 1.0,
-    "ounce": 1.0,
-    "ounces": 1.0,
-    "g": 0.035274,
-    "kg": 35.274,
-    "gal": 128.0,
-    "gallon": 128.0,
-    "half gallon": 64.0,
-    "qt": 32.0,
-    "quart": 32.0,
-    "pt": 16.0,
-    "pint": 16.0,
-    "fl oz": 1.0,
-    "fl_oz": 1.0,
-    "ml": 0.033814,
-    "l": 33.814,
+    "lb": 16.0, "lbs": 16.0, "pound": 16.0, "pounds": 16.0,
+    "oz": 1.0, "ounce": 1.0, "ounces": 1.0,
+    "g": 0.035274, "kg": 35.274,
+    "gal": 128.0, "gallon": 128.0, "half gallon": 64.0,
+    "qt": 32.0, "quart": 32.0, "pt": 16.0, "pint": 16.0,
+    "fl oz": 1.0, "fl_oz": 1.0, "ml": 0.033814, "l": 33.814,
 }
 
 
@@ -39,9 +25,7 @@ class RawCandidate:
 
     @property
     def effective_price(self) -> float:
-        return (
-            self.sale_price if (self.sale_price and self.sale_price > 0) else self.price
-        )
+        return self.sale_price if (self.sale_price and self.sale_price > 0) else self.price
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -55,9 +39,25 @@ def normalize_upc(code: Optional[str]) -> str:
     return re.sub(r"\D", "", str(code)).lstrip("0")
 
 
-def infer_base_quantity(
-    name: str, fallback_qty: float = 16.0, fallback_unit: str = "oz"
-) -> tuple[float, str]:
+def normalize_text(text: str) -> str:
+    """Lowercases and strips punctuation so 'Plants, 16 oz' matches 'PLANTS 16 OZ'."""
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", str(text).lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def title_fingerprint(name: str) -> str:
+    """Builds a canonical token key for grouping identical products across stores."""
+    clean = normalize_text(name)
+    clean = re.sub(r"\b\d+\s*g\b", "", clean)
+    stop_words = {"from", "the", "and", "with", "of", "in", "by", "ct", "pk"}
+    tokens = []
+    for tok in clean.split():
+        if tok not in stop_words and tok not in tokens:
+            tokens.append(tok)
+    return " ".join(tokens[:6])
+
+
+def infer_base_quantity(name: str, fallback_qty: float = 16.0, fallback_unit: str = "oz") -> tuple[float, str]:
     lower = name.lower()
     if "half gallon" in lower:
         return 64.0, "fl_oz"
@@ -69,20 +69,7 @@ def infer_base_quantity(
         if unit in UNIT_CONVERSIONS:
             target_unit = (
                 "fl_oz"
-                if unit
-                in {
-                    "gal",
-                    "gallon",
-                    "half gallon",
-                    "qt",
-                    "quart",
-                    "pt",
-                    "pint",
-                    "fl oz",
-                    "fl_oz",
-                    "ml",
-                    "l",
-                }
+                if unit in {"gal", "gallon", "half gallon", "qt", "quart", "pt", "pint", "fl oz", "fl_oz", "ml", "l"}
                 else "oz"
             )
             return round(val * UNIT_CONVERSIONS[unit], 2), target_unit
@@ -114,7 +101,7 @@ def match_candidate(item_cfg: Dict[str, Any], candidates: List[RawCandidate]) ->
             if normalize_upc(c.upc_or_plu) == target_upc and not is_excluded(c):
                 return c, "upc_or_plu"
 
-    # 3. Strict keyword subset match (every keyword in match_name_contains must appear in title)
+    # 3. Strict keyword subset match
     if keywords:
         for c in candidates:
             if is_excluded(c):
@@ -123,5 +110,4 @@ def match_candidate(item_cfg: Dict[str, Any], candidates: List[RawCandidate]) ->
             if all(kw in title for kw in keywords):
                 return c, "match_name_contains"
 
-    # Do NOT fall back to arbitrary search results if keywords did not match
     return None

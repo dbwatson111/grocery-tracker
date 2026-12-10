@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 debug_*.png
 .DS_Store
+walmart_cookies.json

@@ -6,6 +6,7 @@
   <title>Aguadilla & Isabela Live Grocery Price Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     #map { height: 540px; width: 100%; border-radius: 0.75rem; z-index: 1; }
@@ -22,12 +23,12 @@
       <div class="flex flex-wrap items-center justify-between py-4 gap-4">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Puerto Rico Live Grocery Price Tracker</h1>
-          <p class="text-xs text-slate-500">Live Scrapers: FreshMart (Plaza Victoria) &amp; Pueblo (Aguadilla Mall / Shopping Ctr)</p>
+          <p class="text-xs text-slate-500">Live Scrapers: FreshMart (Plaza Victoria), Pueblo (Aguadilla), &amp; Walmart (Isabela #2085)</p>
         </div>
 
         <div class="flex items-center gap-2.5">
           <button id="btn-sync" onclick="syncAllStores()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow-sm">
-            Sync Live Prices (FreshMart + Pueblo)
+            Sync Live Prices (All Stores)
           </button>
         </div>
       </div>
@@ -36,8 +37,8 @@
         <button id="tab-comparison" onclick="switchTab('comparison')" class="tab-active py-3 text-sm transition-colors">
           Price Comparison
         </button>
-        <button id="tab-add" onclick="switchTab('add')" class="tab-inactive py-3 text-sm transition-colors">
-          Add Items
+        <button id="tab-manage" onclick="switchTab('manage')" class="tab-inactive py-3 text-sm transition-colors">
+          Manage Items
         </button>
         <button id="tab-map" onclick="switchTab('map')" class="tab-inactive py-3 text-sm transition-colors">
           Store Map
@@ -58,10 +59,13 @@
 
       <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div class="flex flex-wrap items-center gap-3">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Basket Selection:</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Basket:</span>
           <button onclick="setAllBasket(true)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Check All</button>
           <button onclick="setAllBasket(false)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Uncheck All</button>
           <span id="basket-count-label" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0 of 0 in basket</span>
+          <span class="text-slate-300">|</span>
+          <button onclick="setAllGroupsCollapsed(false)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Expand Groups</button>
+          <button onclick="setAllGroupsCollapsed(true)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded">Collapse Groups</button>
         </div>
 
         <div class="flex items-center gap-3">
@@ -73,8 +77,8 @@
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+      <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-visible">
+        <div class="overflow-x-auto overflow-y-visible">
           <table class="min-w-full divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-50" id="comparison-thead"></thead>
             <tbody id="comparison-tbody" class="divide-y divide-slate-100"></tbody>
@@ -84,17 +88,19 @@
       </div>
     </section>
 
-    <!-- TAB 2: ADD ITEMS -->
-    <section id="view-add" class="hidden space-y-6">
+    <!-- TAB 2: MANAGE ITEMS -->
+    <section id="view-manage" class="hidden space-y-6">
       <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900">Live Store Product Search</h2>
-        <p class="text-xs text-slate-500 mt-1">Queries FreshMart and Pueblo live for matching items, then lets you prune, combine across stores, and save to <code>shopping_list.json</code>.</p>
+        <h2 class="text-base font-bold text-slate-900">Search &amp; Assign Store Brands to Generic Items</h2>
+        <p class="text-xs text-slate-500 mt-1">
+          Select an existing item (or create a new generic category) on the right, assign a Parent Group (like <strong>Cheese</strong>), and attach each store's brand from live search results.
+        </p>
 
         <form onsubmit="handleLiveSearch(event)" class="mt-4 flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             id="new-item-query"
-            placeholder="Search live inventory (e.g., oat milk, tofu, black beans, avocados)..."
+            placeholder="Search store inventory (e.g., shredded cheese, cream cheese, parmesan, bettergoods cheddar)..."
             class="flex-1 px-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
             required
           />
@@ -105,62 +111,84 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 space-y-3">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live Store Matches</h3>
+        <div class="lg:col-span-6 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live Store Candidates</h3>
           <div id="search-candidates" class="space-y-3">
             <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
-              Search above to fetch real-time product matches from FreshMart and Pueblo.
+              Search above to fetch live products, or choose an existing shopping list item on the right to edit its parent group or store brands.
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm sticky top-24">
-            <h3 class="text-sm font-bold text-slate-900">Confirm New Shopping List Item</h3>
-            <p id="confirm-subtitle" class="text-xs text-slate-500 mt-1">Select a live match (or check multiple to combine) on the left to confirm and save.</p>
-
-            <form id="confirm-form" onsubmit="confirmAddItem(event)" class="hidden mt-4 space-y-4">
+        <div class="lg:col-span-6">
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm sticky top-24 space-y-4">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Display Name</label>
-                <input type="text" id="conf-name" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                <h3 class="text-sm font-bold text-slate-900">Generic Item &amp; Store Brand Editor</h3>
+                <p id="confirm-subtitle" class="text-xs text-slate-500 mt-1">
+                  Pick an existing item to edit, or create a new item and group it under a parent category.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="resetManagerForm()"
+                title="Reset to new blank item"
+                class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50"
+              >
+                + New Item
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Active Shopping List Row</label>
+              <select id="conf-target-item" onchange="handleTargetItemChange(this.value)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 font-medium"></select>
+            </div>
+
+            <form id="confirm-form" onsubmit="confirmSaveItem(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Parent Group (Optional)</label>
+                  <select id="conf-parent-select" onchange="handleParentSelectChange(this.value)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+                  <input
+                    type="text"
+                    id="conf-parent-new"
+                    placeholder="New parent name (e.g., Cheese)"
+                    class="hidden mt-2 w-full px-3 py-2 text-sm border border-emerald-400 rounded-lg bg-emerald-50/30 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Generic Item Name (Child Row)</label>
+                  <input type="text" id="conf-name" placeholder="e.g., Shredded Cheese, Cream Cheese" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Sync Search Query (used by scrapers)</label>
-                <input type="text" id="conf-search-text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-              </div>
-
-              <div class="grid grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-medium text-slate-700 mb-1">Base Qty</label>
-                  <input type="number" step="0.01" id="conf-qty" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Per-Store Brand, Size &amp; Price</label>
+                  <span class="text-[11px] text-slate-400">Click ✕ on a store to unlink it</span>
                 </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-700 mb-1">Unit</label>
-                  <select id="conf-unit" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
-                    <option value="oz">oz (weight)</option>
-                    <option value="fl_oz">fl_oz (volume)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-700 mb-1">UPC / PLU</label>
-                  <input type="text" id="conf-upc" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Fetched Store Prices ($)</label>
-                <div id="conf-store-prices" class="grid grid-cols-2 gap-2.5"></div>
+                <div id="conf-store-specs" class="space-y-2.5"></div>
               </div>
 
               <div class="flex items-center gap-2 pt-1">
                 <input type="checkbox" id="conf-in-basket" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
-                <label for="conf-in-basket" class="text-xs text-slate-700">Include in active basket immediately</label>
+                <label for="conf-in-basket" class="text-xs text-slate-700">Include in active basket</label>
               </div>
 
-              <button type="submit" class="w-full py-2.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
-                Save to shopping_list.json
-              </button>
+              <div class="flex items-center justify-between gap-2.5 pt-1">
+                <button
+                  id="btn-delete-current"
+                  type="button"
+                  onclick="deleteCurrentEditingItem()"
+                  class="hidden px-3.5 py-2.5 text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 rounded-lg hover:bg-rose-600 hover:text-white transition-colors"
+                >
+                  Delete Item
+                </button>
+                <button type="submit" class="flex-1 py-2.5 text-sm font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                  Save to shopping_list.json
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -186,6 +214,7 @@
     let mapMarkers = {};
     let currentCandidates = [];
     let selectedCandidateIndices = new Set();
+    let collapsedParents = new Set(); // Stores parent_category names currently collapsed
 
     async function loadState() {
       const res = await fetch("/api/state");
@@ -193,6 +222,11 @@
       STORES = data.stores || [];
       SHOPPING_LIST = data.items || [];
       renderAll();
+      const activeKey = document.getElementById("conf-target-item")?.value || "";
+      populateTargetItemDropdown(activeKey);
+      const existing = SHOPPING_LIST.find(it => it.item_key === activeKey);
+      populateParentDropdown(existing?.parent_category || "");
+      renderStoreSpecFields(existing, {});
     }
 
     function showStatus(msg, type = "info") {
@@ -211,6 +245,41 @@
     function getEffectivePrice(entry) {
       if (!entry || entry.price == null) return null;
       return entry.salePrice != null && entry.salePrice > 0 ? entry.salePrice : entry.price;
+    }
+
+    function getStoreEntryQty(item, storeId) {
+      const priceEntry = item.prices?.[storeId];
+      const specEntry = item.store_specs?.[storeId];
+      return (
+        priceEntry?.base_qty ||
+        specEntry?.base_qty ||
+        item.default_base_qty ||
+        item.target_base_qty ||
+        16.0
+      );
+    }
+
+    function getStoreEntryUnit(item, storeId) {
+      const priceEntry = item.prices?.[storeId];
+      const specEntry = item.store_specs?.[storeId];
+      return (
+        priceEntry?.base_unit ||
+        specEntry?.base_unit ||
+        item.default_base_unit ||
+        item.target_base_unit ||
+        "oz"
+      );
+    }
+
+    function getDistinctParents() {
+      const seen = new Map();
+      SHOPPING_LIST.forEach(it => {
+        const p = (it.parent_category || "").trim();
+        if (p && !seen.has(p.toLowerCase())) {
+          seen.set(p.toLowerCase(), p);
+        }
+      });
+      return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
     }
 
     function calculateTotals() {
@@ -266,7 +335,7 @@
         <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
           <div class="text-xs text-slate-500">Checked Basket Items</div>
           <div class="text-2xl font-bold text-slate-900 mt-1">${activeItems.length} <span class="text-sm font-normal text-slate-400">/ ${SHOPPING_LIST.length}</span></div>
-          <div class="text-xs text-slate-500 mt-1">Toggle checkboxes below to recalculate</div>
+          <div class="text-xs text-slate-500 mt-1">Hover any price for brand &amp; size</div>
         </div>
         <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
           <div class="text-xs text-slate-500">Best Single-Store Total</div>
@@ -281,7 +350,7 @@
         <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
           <div class="text-xs text-slate-500">Active Scrapers</div>
           <div class="text-2xl font-bold text-slate-900 mt-1">${STORES.filter(s => s.scraper).length} <span class="text-sm font-normal text-slate-400">/ ${STORES.length} stores</span></div>
-          <div class="text-xs text-slate-500 mt-1">FreshMart &amp; Pueblo enabled</div>
+          <div class="text-xs text-slate-500 mt-1">FreshMart, Pueblo &amp; Walmart</div>
         </div>
       `;
     }
@@ -293,14 +362,123 @@
           <th class="px-4 py-3 text-left w-10">
             <input type="checkbox" ${allChecked ? "checked" : ""} onchange="setAllBasket(this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
           </th>
-          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Product &amp; Target Size</th>
+          <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Category / Generic Item</th>
           ${STORES.map(s => `
             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
               <div>${s.shortName}</div>
-              <div class="text-[10px] font-normal text-slate-400">${s.scraper ? "LIVE SCRAPER" : "PENDING SCRAPER"}</div>
+              <div class="text-[10px] font-normal text-slate-400">${s.scraper ? "HOVER FOR BRAND" : "PENDING"}</div>
             </th>
           `).join("")}
-          <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-16">Remove</th>
+          <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-24">Actions</th>
+        </tr>
+      `;
+    }
+
+    function toggleParentCollapse(parentName) {
+      if (collapsedParents.has(parentName)) {
+        collapsedParents.delete(parentName);
+      } else {
+        collapsedParents.add(parentName);
+      }
+      renderComparisonTable();
+    }
+
+    function setAllGroupsCollapsed(collapse) {
+      if (collapse) {
+        getDistinctParents().forEach(p => collapsedParents.add(p));
+      } else {
+        collapsedParents.clear();
+      }
+      renderComparisonTable();
+    }
+
+    async function toggleCategoryBasket(parentName, inBasket) {
+      const res = await fetch("/api/basket/category", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ parent_category: parentName, in_basket: inBasket })
+      });
+      const data = await res.json();
+      SHOPPING_LIST = data.items || [];
+      renderAll();
+    }
+
+    function renderItemRow(item, isChild = false) {
+      let lowestCompareVal = Infinity;
+      STORES.forEach(s => {
+        const entry = item.prices?.[s.id];
+        const eff = getEffectivePrice(entry);
+        if (eff != null && entry?.inStock !== false) {
+          const qty = getStoreEntryQty(item, s.id);
+          const compareVal = priceMode === "unit" ? (eff / qty) : eff;
+          if (compareVal < lowestCompareVal) lowestCompareVal = compareVal;
+        }
+      });
+
+      const storeCells = STORES.map(s => {
+        const entry = item.prices?.[s.id];
+        const spec = item.store_specs?.[s.id];
+        const eff = getEffectivePrice(entry);
+
+        if (eff == null) {
+          return `<td class="px-4 py-3 text-right text-xs text-slate-400">${spec?.brand_name ? "Not synced" : "—"}</td>`;
+        }
+
+        const qty = getStoreEntryQty(item, s.id);
+        const unit = getStoreEntryUnit(item, s.id);
+        const unitPrice = eff / qty;
+        const compareVal = priceMode === "unit" ? unitPrice : eff;
+        const isLowest = Math.abs(compareVal - lowestCompareVal) < 0.0001 && entry?.inStock !== false;
+        const isOOS = entry?.inStock === false;
+        const brandTitle = entry.brand_name || spec?.brand_name || entry.matchedName || item.display_name;
+
+        const displayVal = priceMode === "unit"
+          ? `$${unitPrice.toFixed(3)}/${unit}`
+          : `$${eff.toFixed(2)}`;
+
+        return `
+          <td class="px-4 py-3 text-right whitespace-nowrap relative group cursor-help ${isLowest ? "bg-emerald-50/70" : ""}">
+            <div class="font-semibold ${isOOS ? "line-through text-slate-400" : isLowest ? "text-emerald-700" : "text-slate-800"}">
+              ${displayVal}
+            </div>
+            ${entry.salePrice && priceMode === "item" ? `<div class="text-[11px] text-slate-400 line-through">$${entry.price.toFixed(2)}</div>` : ""}
+
+            <div class="hidden group-hover:block absolute right-3 bottom-full mb-1.5 z-40 w-64 p-3 rounded-lg bg-white text-slate-900 border border-slate-200 text-left shadow-lg pointer-events-none whitespace-normal">
+              <div class="text-xs font-bold text-emerald-700 leading-snug">${brandTitle}</div>
+              <div class="text-xs text-slate-700 mt-1">
+                Size: <strong>${qty} ${unit}</strong> · Unit: <strong>$${unitPrice.toFixed(3)}/${unit}</strong>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                Item Price: $${eff.toFixed(2)} (${s.shortName})
+              </div>
+            </div>
+          </td>
+        `;
+      }).join("");
+
+      const configuredStoresCount = Object.keys(item.store_specs || {}).length;
+      const subtitleText = configuredStoresCount > 0
+        ? `${configuredStoresCount} store brand${configuredStoresCount > 1 ? "s" : ""} linked`
+        : `Default target: ${item.default_base_qty || item.target_base_qty || 16} ${item.default_base_unit || item.target_base_unit || "oz"}`;
+
+      return `
+        <tr class="${item.in_basket ? "hover:bg-slate-50/80" : "row-excluded"} transition-colors">
+          <td class="px-4 py-3 ${isChild ? "pl-8" : ""}">
+            <input type="checkbox" ${item.in_basket ? "checked" : ""} onchange="toggleItemBasket('${item.item_key}', this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
+          </td>
+          <td class="px-4 py-3 ${isChild ? "pl-7 border-l-2 border-emerald-200" : ""}">
+            <div class="font-semibold text-slate-900 flex items-center gap-2">
+              ${isChild ? `<span class="text-slate-300 select-none">↳</span>` : ""}
+              <span>${item.display_name || item.item_key}</span>
+              ${!item.in_basket ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">EXCLUDED</span>` : ""}
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5 ${isChild ? "pl-4" : ""}">${subtitleText}</div>
+          </td>
+          ${storeCells}
+          <td class="px-4 py-3 text-center whitespace-nowrap">
+            <button onclick="editItemInManager('${item.item_key}')" title="Edit parent group & store brands" class="text-slate-400 hover:text-emerald-600 text-xs font-bold px-2 py-1">✎</button>
+            <button onclick="deleteItem('${item.item_key}')" title="Delete item" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-2 py-1">✕</button>
+          </td>
         </tr>
       `;
     }
@@ -312,59 +490,95 @@
 
       document.getElementById("basket-count-label").textContent = `${activeItems.length} of ${SHOPPING_LIST.length} in basket`;
 
-      tbody.innerHTML = SHOPPING_LIST.map(item => {
-        let lowest = Infinity;
-        STORES.forEach(s => {
-          const entry = item.prices?.[s.id];
-          const eff = getEffectivePrice(entry);
-          if (eff != null && entry?.inStock !== false && eff < lowest) lowest = eff;
-        });
+      // Group items by parent_category while preserving first-seen order
+      const sections = [];
+      const groupMap = new Map();
 
-        const storeCells = STORES.map(s => {
-          const entry = item.prices?.[s.id];
-          const eff = getEffectivePrice(entry);
-          if (eff == null) {
-            return `<td class="px-4 py-3.5 text-right text-xs text-slate-400">${s.scraper ? "Not synced" : "—"}</td>`;
+      SHOPPING_LIST.forEach(item => {
+        const parent = (item.parent_category || "").trim();
+        if (!parent) {
+          sections.push({ type: "single", item });
+        } else {
+          const key = parent.toLowerCase();
+          if (!groupMap.has(key)) {
+            const grp = { type: "group", parentName: parent, items: [] };
+            groupMap.set(key, grp);
+            sections.push(grp);
           }
+          groupMap.get(key).items.push(item);
+        }
+      });
 
-          const isLowest = eff === lowest && entry?.inStock !== false;
-          const isOOS = entry?.inStock === false;
-          const displayVal = priceMode === "unit"
-            ? `$${(eff / item.target_base_qty).toFixed(3)}/${item.target_base_unit}`
-            : `$${eff.toFixed(2)}`;
+      const rowsHtml = [];
 
+      sections.forEach(sec => {
+        if (sec.type === "single") {
+          rowsHtml.push(renderItemRow(sec.item, false));
+          return;
+        }
+
+        const { parentName, items: children } = sec;
+        const isCollapsed = collapsedParents.has(parentName);
+        const checkedChildren = children.filter(c => c.in_basket);
+        const allGroupChecked = children.length > 0 && checkedChildren.length === children.length;
+
+        // Calculate checked subtotal per store for this parent group (displayed cleanly on the parent header)
+        const groupStoreCells = STORES.map(s => {
+          let sum = 0;
+          let count = 0;
+          checkedChildren.forEach(c => {
+            const entry = c.prices?.[s.id];
+            const eff = getEffectivePrice(entry);
+            if (eff != null && entry?.inStock !== false) {
+              sum += eff;
+              count += 1;
+            }
+          });
           return `
-            <td class="px-4 py-3.5 text-right whitespace-nowrap ${isLowest ? "bg-emerald-50/70" : ""}">
-              <div class="font-semibold ${isOOS ? "line-through text-slate-400" : isLowest ? "text-emerald-700" : "text-slate-800"}">
-                ${displayVal}
-              </div>
-              ${entry.salePrice && priceMode === "item" ? `<div class="text-[11px] text-slate-400 line-through">$${entry.price.toFixed(2)}</div>` : ""}
-              ${entry.matchedBy ? `<div class="text-[10px] text-slate-400">${entry.matchedBy}</div>` : ""}
+            <td class="px-4 py-2.5 text-right text-xs font-semibold text-slate-600">
+              ${count > 0 ? `$${sum.toFixed(2)}` : "—"}
+              ${count > 0 ? `<span class="text-[10px] font-normal text-slate-400">(${count})</span>` : ""}
             </td>
           `;
         }).join("");
 
-        return `
-          <tr class="${item.in_basket ? "hover:bg-slate-50/80" : "row-excluded"} transition-colors">
-            <td class="px-4 py-3.5">
-              <input type="checkbox" ${item.in_basket ? "checked" : ""} onchange="toggleItemBasket('${item.item_key}', this.checked)" class="rounded text-emerald-600 focus:ring-emerald-500" />
+        rowsHtml.push(`
+          <tr class="bg-slate-100/90 hover:bg-slate-200/70 border-t border-slate-200 transition-colors">
+            <td class="px-4 py-2.5">
+              <input
+                type="checkbox"
+                ${allGroupChecked ? "checked" : ""}
+                onchange="toggleCategoryBasket('${parentName.replace(/'/g, "\\'")}', this.checked)"
+                title="Toggle all items in ${parentName}"
+                class="rounded text-emerald-600 focus:ring-emerald-500"
+              />
             </td>
-            <td class="px-4 py-3.5">
-              <div class="font-medium text-slate-900 flex items-center gap-2">
-                <span>${item.display_name || item.item_key}</span>
-                ${!item.in_basket ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">EXCLUDED</span>` : ""}
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">
-                Target: ${item.target_base_qty} ${item.target_base_unit} · Code: <span class="font-mono">${item.upc_or_plu || "N/A"}</span>
+            <td colspan="1" onclick="toggleParentCollapse('${parentName.replace(/'/g, "\\'")}')" class="px-4 py-2.5 cursor-pointer select-none">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-white border border-slate-300 text-xs font-bold text-slate-700">
+                  ${isCollapsed ? "▸" : "▾"}
+                </span>
+                <span class="font-bold text-sm text-slate-900">${parentName}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+                  ${checkedChildren.length}/${children.length} checked
+                </span>
               </div>
             </td>
-            ${storeCells}
-            <td class="px-4 py-3.5 text-center">
-              <button onclick="deleteItem('${item.item_key}')" title="Delete from list" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-2 py-1">✕</button>
+            ${groupStoreCells}
+            <td onclick="toggleParentCollapse('${parentName.replace(/'/g, "\\'")}')" class="px-4 py-2.5 text-center text-[11px] font-medium text-slate-500 cursor-pointer select-none">
+              ${isCollapsed ? "Show" : "Hide"}
             </td>
           </tr>
-        `;
-      }).join("");
+        `);
+
+        if (!isCollapsed) {
+          children.forEach(child => {
+            rowsHtml.push(renderItemRow(child, true));
+          });
+        }
+      });
+
+      tbody.innerHTML = rowsHtml.join("");
 
       tfoot.innerHTML = `
         <tr>
@@ -382,9 +596,9 @@
 
     async function syncAllStores() {
       const btn = document.getElementById("btn-sync");
-      btn.textContent = "Scraping FreshMart & Pueblo...";
+      btn.textContent = "Syncing All Stores...";
       btn.disabled = true;
-      showStatus("Running live scrapers across FreshMart (Plaza Victoria) and Pueblo...", "info");
+      showStatus("Running live scrapers across FreshMart, Pueblo, and Walmart Isabela (#2085)...", "info");
 
       try {
         const res = await fetch("/api/sync", { method: "POST" });
@@ -395,7 +609,7 @@
       } catch (err) {
         showStatus("Scraper sync failed: " + err.message, "error");
       } finally {
-        btn.textContent = "Sync Live Prices (FreshMart + Pueblo)";
+        btn.textContent = "Sync Live Prices (All Stores)";
         btn.disabled = false;
       }
     }
@@ -427,6 +641,12 @@
       const data = await res.json();
       SHOPPING_LIST = data.items || [];
       renderAll();
+      if (document.getElementById("conf-target-item").value === itemKey) {
+        resetManagerForm();
+      } else {
+        populateTargetItemDropdown(document.getElementById("conf-target-item").value);
+        populateParentDropdown(getSelectedParentCategory());
+      }
     }
 
     function setPriceMode(mode) {
@@ -440,7 +660,45 @@
       renderComparisonTable();
     }
 
-    // Live Search & Add Item Workflow
+    // Parent Category Dropdown Helpers
+    function populateParentDropdown(selectedParent = "") {
+      const select = document.getElementById("conf-parent-select");
+      const newInput = document.getElementById("conf-parent-new");
+      if (!select) return;
+
+      const parents = getDistinctParents();
+      const normalizedSel = (selectedParent || "").trim();
+
+      const options = [
+        `<option value="">— No Parent Group (Top-level item) —</option>`,
+        ...parents.map(p => `<option value="${p.replace(/"/g, "&quot;")}" ${p.toLowerCase() === normalizedSel.toLowerCase() ? "selected" : ""}>Group: ${p}</option>`),
+        `<option value="__NEW__">+ Create New Parent Group...</option>`
+      ];
+      select.innerHTML = options.join("");
+      newInput.value = "";
+      newInput.classList.add("hidden");
+    }
+
+    function handleParentSelectChange(val) {
+      const newInput = document.getElementById("conf-parent-new");
+      if (val === "__NEW__") {
+        newInput.classList.remove("hidden");
+        newInput.focus();
+      } else {
+        newInput.classList.add("hidden");
+        newInput.value = "";
+      }
+    }
+
+    function getSelectedParentCategory() {
+      const selectVal = document.getElementById("conf-parent-select").value;
+      if (selectVal === "__NEW__") {
+        return document.getElementById("conf-parent-new").value.trim();
+      }
+      return selectVal.trim();
+    }
+
+    // Manage Items Workflow
     async function handleLiveSearch(e) {
       e.preventDefault();
       const query = document.getElementById("new-item-query").value.trim();
@@ -451,7 +709,7 @@
       btn.textContent = "Searching...";
       btn.disabled = true;
       selectedCandidateIndices.clear();
-      container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">Querying FreshMart and Pueblo live...</div>`;
+      container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-6 text-center text-xs text-slate-500">Querying FreshMart, Pueblo, and Walmart live...</div>`;
 
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
@@ -485,14 +743,12 @@
 
     function dismissCandidate(idx) {
       currentCandidates.splice(idx, 1);
-
-      const updatedSelection = new Set();
-      selectedCandidateIndices.forEach(selectedIdx => {
-        if (selectedIdx < idx) updatedSelection.add(selectedIdx);
-        else if (selectedIdx > idx) updatedSelection.add(selectedIdx - 1);
+      const updated = new Set();
+      selectedCandidateIndices.forEach(sIdx => {
+        if (sIdx < idx) updated.add(sIdx);
+        else if (sIdx > idx) updated.add(sIdx - 1);
       });
-      selectedCandidateIndices = updatedSelection;
-
+      selectedCandidateIndices = updated;
       renderSearchCandidates();
     }
 
@@ -503,28 +759,87 @@
       renderSearchCandidates();
     }
 
+    function readCurrentFormSpecs() {
+      const currentSpecs = {};
+      document.querySelectorAll("[data-store-block]").forEach(block => {
+        const sid = block.dataset.storeBlock;
+        const brandName = block.querySelector("[data-field='brand_name']").value.trim();
+        const searchText = block.querySelector("[data-field='searchText']").value.trim().toLowerCase();
+        const baseQty = parseFloat(block.querySelector("[data-field='base_qty']").value) || 16.0;
+        const baseUnit = block.querySelector("[data-field='base_unit']").value;
+        const priceRaw = parseFloat(block.querySelector("[data-field='price']").value);
+        const upc = block.querySelector("[data-field='upc_or_plu']").value.trim();
+        const prefId = block.querySelector("[data-field='preferred_id']").value.trim() || null;
+
+        if (brandName || (!isNaN(priceRaw) && priceRaw > 0)) {
+          currentSpecs[sid] = {
+            brand_name: brandName,
+            searchText,
+            preferred_id: prefId,
+            upc_or_plu: upc,
+            base_qty: baseQty,
+            base_unit: baseUnit,
+            price: !isNaN(priceRaw) && priceRaw > 0 ? priceRaw : null
+          };
+        }
+      });
+      return currentSpecs;
+    }
+
     function combineSelectedCandidates() {
       const indices = Array.from(selectedCandidateIndices).sort((a, b) => a - b);
       if (!indices.length) return;
 
-      const merged = {
-        name: currentCandidates[indices[0]].name,
-        searchText: document.getElementById("new-item-query").value.trim().toLowerCase(),
-        upc_or_plu: "",
-        target_base_qty: currentCandidates[indices[0]].target_base_qty,
-        target_base_unit: currentCandidates[indices[0]].target_base_unit,
-        prices: {}
-      };
+      const query = document.getElementById("new-item-query").value.trim().toLowerCase();
+      const specsMap = readCurrentFormSpecs();
 
       indices.forEach(i => {
         const c = currentCandidates[i];
-        if (!merged.upc_or_plu && c.upc_or_plu) merged.upc_or_plu = c.upc_or_plu;
-        Object.entries(c.prices || {}).forEach(([sid, priceObj]) => {
-          if (!merged.prices[sid]) merged.prices[sid] = priceObj;
+        Object.entries(c.prices || {}).forEach(([sid, pObj]) => {
+          specsMap[sid] = {
+            brand_name: pObj.brand_name || c.name,
+            searchText: query || c.searchText || c.name.toLowerCase(),
+            preferred_id: pObj.product_id || null,
+            upc_or_plu: pObj.upc_or_plu || c.upc_or_plu || "",
+            base_qty: pObj.base_qty || c.target_base_qty || 16.0,
+            base_unit: pObj.base_unit || c.target_base_unit || "oz",
+            price: getEffectivePrice(pObj)
+          };
         });
       });
 
-      populateConfirmForm(merged);
+      stageSpecsIntoEditor(specsMap, query ? query.replace(/\b\w/g, l => l.toUpperCase()) : currentCandidates[indices[0]].name);
+    }
+
+    function selectCandidate(idx) {
+      const c = currentCandidates[idx];
+      const query = document.getElementById("new-item-query").value.trim().toLowerCase();
+      const specsMap = readCurrentFormSpecs();
+
+      Object.entries(c.prices || {}).forEach(([sid, pObj]) => {
+        specsMap[sid] = {
+          brand_name: pObj.brand_name || c.name,
+          searchText: query || c.searchText || c.name.toLowerCase(),
+          preferred_id: pObj.product_id || null,
+          upc_or_plu: pObj.upc_or_plu || c.upc_or_plu || "",
+          base_qty: pObj.base_qty || c.target_base_qty || 16.0,
+          base_unit: pObj.base_unit || c.target_base_unit || "oz",
+          price: getEffectivePrice(pObj)
+        };
+      });
+
+      stageSpecsIntoEditor(specsMap, query ? query.replace(/\b\w/g, l => l.toUpperCase()) : c.name);
+    }
+
+    function stageSpecsIntoEditor(specsMap, suggestedGenericName) {
+      const targetKey = document.getElementById("conf-target-item").value;
+      const existing = SHOPPING_LIST.find(it => it.item_key === targetKey);
+      const nameInput = document.getElementById("conf-name");
+
+      if (!existing && !nameInput.value.trim()) {
+        nameInput.value = suggestedGenericName;
+      }
+      renderStoreSpecFields(existing, specsMap);
     }
 
     function renderSearchCandidates() {
@@ -548,7 +863,7 @@
                </button>
                ${selectedCandidateIndices.size > 1 ? `
                  <button onclick="combineSelectedCandidates()" class="px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
-                   Combine &amp; Confirm Selected
+                   Assign Selected to Item
                  </button>
                ` : ""}
              </div>
@@ -566,19 +881,19 @@
         return `
           <div class="bg-white border ${isChecked ? "border-emerald-500 ring-1 ring-emerald-500" : "border-slate-200 hover:border-emerald-400"} rounded-xl p-4 shadow-sm flex items-center justify-between gap-4">
             <div class="flex items-start gap-3">
-              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCandidateMerge(${idx}, this.checked)" title="Check to combine or bulk remove" class="mt-1 rounded text-emerald-600 focus:ring-emerald-500" />
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCandidateMerge(${idx}, this.checked)" title="Check different store brands to assign together" class="mt-1 rounded text-emerald-600 focus:ring-emerald-500" />
               <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
                   <span class="font-semibold text-sm text-slate-900">${cand.name}</span>
                   ${cand.isManualFallback ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Custom Entry</span>` : ""}
                 </div>
-                <div class="text-xs text-slate-500">Inferred Size: ${cand.target_base_qty} ${cand.target_base_unit} ${cand.upc_or_plu ? "· Code: " + cand.upc_or_plu : ""}</div>
+                <div class="text-xs text-slate-500">Size: ${cand.target_base_qty} ${cand.target_base_unit} ${cand.upc_or_plu ? "· Code: " + cand.upc_or_plu : ""}</div>
                 <div class="flex flex-wrap gap-1.5 pt-1">${priceTags}</div>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button onclick="selectCandidate(${idx})" class="px-3.5 py-2 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-600 hover:text-white transition-colors">
-                Select
+                Assign
               </button>
               <button onclick="dismissCandidate(${idx})" title="Remove from search results" class="px-2.5 py-2 text-xs font-semibold bg-slate-50 text-slate-500 border border-slate-200 rounded-lg hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors">
                 Remove
@@ -589,75 +904,164 @@
       }).join("");
     }
 
-    function selectCandidate(idx) {
-      const cand = {
-        ...currentCandidates[idx],
-        searchText: document.getElementById("new-item-query").value.trim().toLowerCase() || currentCandidates[idx].searchText
-      };
-      populateConfirmForm(cand);
+    function editItemInManager(itemKey) {
+      switchTab("manage");
+      populateTargetItemDropdown(itemKey);
+      handleTargetItemChange(itemKey);
     }
 
-    function populateConfirmForm(cand) {
-      document.getElementById("confirm-subtitle").textContent = "Verify product name, sync search term, and store prices:";
-      document.getElementById("confirm-form").classList.remove("hidden");
+    function resetManagerForm() {
+      populateTargetItemDropdown("");
+      populateParentDropdown("");
+      document.getElementById("conf-name").value = "";
+      document.getElementById("conf-in-basket").checked = true;
+      document.getElementById("btn-delete-current").classList.add("hidden");
+      renderStoreSpecFields(null, {});
+    }
 
-      document.getElementById("conf-name").value = cand.name;
-      document.getElementById("conf-search-text").value = cand.searchText || cand.name.toLowerCase();
-      document.getElementById("conf-qty").value = cand.target_base_qty;
-      document.getElementById("conf-unit").value = cand.target_base_unit;
-      document.getElementById("conf-upc").value = cand.upc_or_plu || "";
+    function clearStoreSpecBlock(storeId) {
+      const block = document.querySelector(`[data-store-block="${storeId}"]`);
+      if (!block) return;
+      block.querySelector("[data-field='brand_name']").value = "";
+      block.querySelector("[data-field='searchText']").value = "";
+      block.querySelector("[data-field='price']").value = "";
+      block.querySelector("[data-field='upc_or_plu']").value = "";
+      block.querySelector("[data-field='preferred_id']").value = "";
+      block.classList.remove("border-emerald-300", "bg-emerald-50/40");
+      block.classList.add("border-slate-200", "bg-slate-50/60");
+    }
 
-      document.getElementById("conf-store-prices").innerHTML = STORES.map(s => {
-        const eff = getEffectivePrice(cand.prices?.[s.id]);
+    function populateTargetItemDropdown(selectedKey = "") {
+      const select = document.getElementById("conf-target-item");
+      if (!select) return;
+      const options = [
+        `<option value="">+ Create New Generic Shopping List Item</option>`,
+        ...SHOPPING_LIST.map(it => {
+          const prefix = it.parent_category ? `[${it.parent_category}] ` : "";
+          return `<option value="${it.item_key}" ${it.item_key === selectedKey ? "selected" : ""}>Edit existing: ${prefix}${it.display_name}</option>`;
+        })
+      ];
+      select.innerHTML = options.join("");
+    }
+
+    function handleTargetItemChange(itemKey) {
+      const existing = SHOPPING_LIST.find(it => it.item_key === itemKey);
+      const delBtn = document.getElementById("btn-delete-current");
+      if (existing) {
+        document.getElementById("conf-name").value = existing.display_name;
+        document.getElementById("conf-in-basket").checked = existing.in_basket;
+        populateParentDropdown(existing.parent_category || "");
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("conf-name").value = "";
+        document.getElementById("conf-in-basket").checked = true;
+        populateParentDropdown("");
+        delBtn.classList.add("hidden");
+      }
+      renderStoreSpecFields(existing, {});
+    }
+
+    async function deleteCurrentEditingItem() {
+      const itemKey = document.getElementById("conf-target-item").value;
+      if (!itemKey) return;
+      await deleteItem(itemKey);
+      showStatus("Deleted item from shopping_list.json.", "info");
+    }
+
+    function renderStoreSpecFields(existingItem, draftSpecs) {
+      const container = document.getElementById("conf-store-specs");
+      if (!container) return;
+
+      container.innerHTML = STORES.map(s => {
+        const savedSpec = existingItem?.store_specs?.[s.id] || {};
+        const savedPrice = getEffectivePrice(existingItem?.prices?.[s.id]);
+        const draft = draftSpecs?.[s.id] || {};
+
+        const brand = draft.brand_name || savedSpec.brand_name || existingItem?.prices?.[s.id]?.brand_name || "";
+        const searchText = draft.searchText || savedSpec.searchText || existingItem?.searchText || "";
+        const qty = draft.base_qty || savedSpec.base_qty || existingItem?.default_base_qty || 16.0;
+        const unit = draft.base_unit || savedSpec.base_unit || existingItem?.default_base_unit || "oz";
+        const price = draft.price != null ? draft.price : (savedPrice != null ? savedPrice : "");
+        const upc = draft.upc_or_plu || savedSpec.upc_or_plu || "";
+        const prefId = draft.preferred_id || savedSpec.preferred_id || "";
+        const hasBrand = Boolean(brand || price !== "");
+
         return `
-          <div>
-            <label class="block text-[11px] text-slate-500 mb-0.5">${s.shortName}</label>
-            <input type="number" step="0.01" data-store-id="${s.id}" value="${eff ?? ""}" placeholder="0.00" class="conf-price-input w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg" />
+          <div class="p-3 rounded-lg border ${hasBrand ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-slate-50/60"} space-y-2" data-store-block="${s.id}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">${s.shortName}</span>
+              <div class="flex items-center gap-2">
+                ${draft.brand_name ? `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Staged from search</span>` : ""}
+                <button type="button" onclick="clearStoreSpecBlock('${s.id}')" title="Unlink / remove ${s.shortName} brand from this item" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded hover:bg-rose-50">
+                  ✕ Clear
+                </button>
+              </div>
+            </div>
+            <input type="text" data-field="brand_name" value="${brand.replace(/"/g, "&quot;")}" placeholder="Brand & product name at ${s.shortName} (leave blank if unused)" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white" />
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-5">
+                <input type="text" data-field="searchText" value="${searchText.replace(/"/g, "&quot;")}" placeholder="Sync search term" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white" />
+              </div>
+              <div class="col-span-2">
+                <input type="number" step="0.01" data-field="base_qty" value="${qty}" placeholder="Qty" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white" />
+              </div>
+              <div class="col-span-2">
+                <select data-field="base_unit" class="w-full px-1.5 py-1 text-xs border border-slate-300 rounded bg-white">
+                  <option value="oz" ${unit === "oz" ? "selected" : ""}>oz</option>
+                  <option value="fl_oz" ${unit === "fl_oz" ? "selected" : ""}>fl_oz</option>
+                </select>
+              </div>
+              <div class="col-span-3">
+                <input type="number" step="0.01" data-field="price" value="${price}" placeholder="$0.00" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white" />
+              </div>
+            </div>
+            <input type="hidden" data-field="upc_or_plu" value="${upc}" />
+            <input type="hidden" data-field="preferred_id" value="${prefId}" />
           </div>
         `;
       }).join("");
     }
 
-    async function confirmAddItem(e) {
+    async function confirmSaveItem(e) {
       e.preventDefault();
-      const name = document.getElementById("conf-name").value.trim();
-      const searchText = document.getElementById("conf-search-text").value.trim().toLowerCase();
-      const qty = parseFloat(document.getElementById("conf-qty").value) || 1;
-      const unit = document.getElementById("conf-unit").value;
-      const upc = document.getElementById("conf-upc").value.trim();
+      const existingItemKey = document.getElementById("conf-target-item").value || null;
+      const displayName = document.getElementById("conf-name").value.trim();
+      const parentCategory = getSelectedParentCategory() || null;
       const inBasket = document.getElementById("conf-in-basket").checked;
 
-      const prices = {};
-      document.querySelectorAll(".conf-price-input").forEach(input => {
-        const sid = input.dataset.storeId;
-        const val = parseFloat(input.value);
-        if (!isNaN(val) && val > 0) {
-          prices[sid] = { price: val, salePrice: null, inStock: true, matchedBy: "confirmed_search" };
-        }
+      const storeSpecs = readCurrentFormSpecs();
+      let fallbackSearch = displayName.toLowerCase();
+      Object.values(storeSpecs).forEach(spec => {
+        if (!spec.brand_name) spec.brand_name = displayName;
+        if (!spec.searchText) spec.searchText = displayName.toLowerCase();
+        else fallbackSearch = spec.searchText;
       });
 
       const res = await fetch("/api/items", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          display_name: name,
-          searchText: searchText,
-          upc_or_plu: upc,
-          target_base_qty: qty,
-          target_base_unit: unit,
+          existing_item_key: existingItemKey,
+          display_name: displayName,
+          parent_category: parentCategory,
+          searchText: fallbackSearch,
           in_basket: inBasket,
-          prices
+          store_specs: storeSpecs
         })
       });
 
       const data = await res.json();
       SHOPPING_LIST = data.items || [];
+      const savedKey = data.item?.item_key || existingItemKey || "";
+
       renderAll();
-      switchTab("comparison");
-      showStatus(`Saved "${name}" directly to shopping_list.json.`, "success");
+      populateTargetItemDropdown(savedKey);
+      handleTargetItemChange(savedKey);
+      const groupNote = parentCategory ? ` under "${parentCategory}"` : "";
+      showStatus(`Saved "${displayName}"${groupNote} to shopping_list.json.`, "success");
     }
 
-    // Store Map Helpers (supports chains with multiple physical branches)
+    // Store Map Helpers
     function getAllMapLocations() {
       const pins = [];
       STORES.forEach(store => {
@@ -767,7 +1171,7 @@
     }
 
     function switchTab(tabName) {
-      ["comparison", "add", "map"].forEach(t => {
+      ["comparison", "manage", "map"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
         document.getElementById(`tab-${t}`).className = t === tabName
           ? "tab-active py-3 text-sm transition-colors"

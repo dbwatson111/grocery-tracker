@@ -63,7 +63,12 @@
       "lat": 18.468206770940885,
       "lng": -67.02274226698796,
       "color": "#2563eb",
-      "scraper": null
+      "scraper": {
+        "type": "walmart_web",
+        "base_url": "https://www.walmart.com",
+        "store_number": "2085",
+        "zip_code": "00662"
+      }
     }
   ]
 }
