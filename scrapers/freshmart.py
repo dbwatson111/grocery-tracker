@@ -54,10 +54,6 @@ class FreshMartScraper:
                 if not batch:
                     break
 
-                if idx == 0 and page == 0 and batch:
-                    total_recs = data.get("Meta", {}).get("Pagination", {}).get("TotalNumberOfRecords")
-                    print(f"[FreshMart] Search '{q}' matched {total_recs} total records. Sample keys: {list(batch[0].keys())}")
-
                 all_cands.extend(self._parse_products(batch))
 
                 if len(batch) < take:

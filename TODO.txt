@@ -1,0 +1,5 @@
+Add alert for when items go on sale
+first find out when sales are usually pushed (sunday?)
+run a scraper at the start of the week and see if any of our items are on the list or pices changed
+
+hook in recipes with ingredients list

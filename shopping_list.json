@@ -309,6 +309,690 @@
         }
       },
       "parent_category": "Cheese"
+    },
+    {
+      "item_key": "tofu_6",
+      "display_name": "Tofu",
+      "parent_category": null,
+      "searchText": "tofu",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "House Foods Firm Premium Tofu, 16 oz (1 lb) 453 g",
+          "searchText": "tofu",
+          "preferred_id": "bb10e72c-204b-4619-a9ab-b3ce005d1031",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "house",
+            "foods",
+            "firm",
+            "premium"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "HOUSE FOODS TOFU EXTRA FIRM 16 OZ.",
+          "searchText": "tofu",
+          "preferred_id": "pueblo_43197998",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "house",
+            "foods",
+            "tofu",
+            "extra"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Azumaya Firm Tofu, 16 oz",
+          "searchText": "tofu",
+          "preferred_id": "2HSWMS026CTF",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "azumaya",
+            "firm",
+            "tofu",
+            "16"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 2.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "House Foods Firm Premium Tofu, 16 oz (1 lb) 453 g",
+          "brand_name": "House Foods Firm Premium Tofu, 16 oz (1 lb) 453 g",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 3.39,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "HOUSE FOODS TOFU EXTRA FIRM 16 OZ.",
+          "brand_name": "HOUSE FOODS TOFU EXTRA FIRM 16 OZ.",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 2.32,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Azumaya Firm Tofu, 16 oz",
+          "brand_name": "Azumaya Firm Tofu, 16 oz",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "onion_7",
+      "display_name": "Onion",
+      "parent_category": "Produce",
+      "searchText": "cebolla amarilla",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Cebolla Amarilla Jbo",
+          "searchText": "onion",
+          "preferred_id": "0151a15d-bca7-4c15-bbbc-b00a00f37a2b",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "cebolla",
+            "amarilla",
+            "jbo"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "CEBOLLA AMARILLA JUMBO 1 LB",
+          "searchText": "cebolla amarilla",
+          "preferred_id": "pueblo_56447326",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "cebolla",
+            "amarilla",
+            "jumbo",
+            "lb"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Fresh Yellow Onions, 3 lb Bag",
+          "searchText": "cebolla amarilla",
+          "preferred_id": "58QBNIWWJ00K",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "fresh",
+            "yellow",
+            "onions",
+            "lb"
+          ],
+          "base_qty": 48.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 1.15,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Cebolla Amarilla Jbo",
+          "brand_name": "Cebolla Amarilla Jbo",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 1.39,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "CEBOLLA AMARILLA JUMBO 1 LB",
+          "brand_name": "CEBOLLA AMARILLA JUMBO 1 LB",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 2.5,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Fresh Yellow Onions, 3 lb Bag",
+          "brand_name": "Fresh Yellow Onions, 3 lb Bag",
+          "base_qty": 48.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "spaghetti_8",
+      "display_name": "Spaghetti",
+      "parent_category": null,
+      "searchText": "spaghetti",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Field Day Spaghetti, Organic, 16 oz (1 lb) 454 g",
+          "searchText": "spaghetti",
+          "preferred_id": "5c72edf9-c966-4346-9d9b-b00a00f38320",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "field",
+            "day",
+            "spaghetti",
+            "organic"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "GOYA SPAGHETTI 16 OZ",
+          "searchText": "spaghetti",
+          "preferred_id": "pueblo_24021294",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "goya",
+            "spaghetti",
+            "16",
+            "oz"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Great Value Spaghetti, 16 oz",
+          "searchText": "spaghetti",
+          "preferred_id": "134IBIUUXGU2",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "great",
+            "value",
+            "spaghetti",
+            "16"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 3.35,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Field Day Spaghetti, Organic, 16 oz (1 lb) 454 g",
+          "brand_name": "Field Day Spaghetti, Organic, 16 oz (1 lb) 454 g",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 1.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "GOYA SPAGHETTI 16 OZ",
+          "brand_name": "GOYA SPAGHETTI 16 OZ",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 1.0,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Great Value Spaghetti, 16 oz",
+          "brand_name": "Great Value Spaghetti, 16 oz",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "pasta_sauce_9",
+      "display_name": "Pasta Sauce",
+      "parent_category": null,
+      "searchText": "pasta sauce",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Cadia Pasta Sauce, Organic, Marinara, 25 oz (1 lb 9 oz) 709 g",
+          "searchText": "pasta sauce",
+          "preferred_id": "4358ad50-c162-4624-ac34-b1c4005b683b",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "cadia",
+            "pasta",
+            "sauce",
+            "organic"
+          ],
+          "base_qty": 25.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "FOOD CLUB PASTA SAUCE TRADITIONAL 24 OZ",
+          "searchText": "pasta sauce",
+          "preferred_id": "pueblo_51928345",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "food",
+            "club",
+            "pasta",
+            "sauce"
+          ],
+          "base_qty": 24.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Great Value Tomato Basil Garlic Pasta Sauce, 24 oz",
+          "searchText": "pasta sauce",
+          "preferred_id": "5XAC8EKST97Q",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "great",
+            "value",
+            "tomato",
+            "basil"
+          ],
+          "base_qty": 24.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 3.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Cadia Pasta Sauce, Organic, Marinara, 25 oz (1 lb 9 oz) 709 g",
+          "brand_name": "Cadia Pasta Sauce, Organic, Marinara, 25 oz (1 lb 9 oz) 709 g",
+          "base_qty": 25.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 2.19,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "FOOD CLUB PASTA SAUCE TRADITIONAL 24 OZ",
+          "brand_name": "FOOD CLUB PASTA SAUCE TRADITIONAL 24 OZ",
+          "base_qty": 24.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 1.97,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Great Value Tomato Basil Garlic Pasta Sauce, 24 oz",
+          "brand_name": "Great Value Tomato Basil Garlic Pasta Sauce, 24 oz",
+          "base_qty": 24.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "carrots_10",
+      "display_name": "Carrots",
+      "parent_category": "Produce",
+      "searchText": "carrots",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Zanahoria",
+          "searchText": "carrots",
+          "preferred_id": "bc74a1ed-0c59-4a4f-b0ee-b00a00f34d38",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "zanahoria"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "CARROTS CUT & PEELED 2 LB",
+          "searchText": "carrots",
+          "preferred_id": "pueblo_17151278",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "carrots",
+            "cut",
+            "peeled",
+            "lb"
+          ],
+          "base_qty": 32.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Fresh Produce, Baby Peeled Carrots, 1lb Bag",
+          "searchText": "carrots",
+          "preferred_id": "6IU5XSIQO43N",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "fresh",
+            "produce",
+            "baby",
+            "peeled"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 0.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Zanahoria",
+          "brand_name": "Zanahoria",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 3.29,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "CARROTS CUT & PEELED 2 LB",
+          "brand_name": "CARROTS CUT & PEELED 2 LB",
+          "base_qty": 32.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 0.93,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Fresh Produce, Baby Peeled Carrots, 1lb Bag",
+          "brand_name": "Fresh Produce, Baby Peeled Carrots, 1lb Bag",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "potatoes_11",
+      "display_name": "Potatoes",
+      "parent_category": "Produce",
+      "searchText": "potatoes",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Papa Yukon Gold 5lb",
+          "searchText": "potatoes",
+          "preferred_id": "b0cb508b-1f3b-4ec1-9b30-b00a00f357a1",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "papa",
+            "yukon",
+            "gold",
+            "5lb"
+          ],
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "PAPA AMARILLA DE US O CANADA 5LB",
+          "searchText": "papa amarilla",
+          "preferred_id": "pueblo_81801197",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "papa",
+            "amarilla",
+            "de",
+            "us"
+          ],
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Fresh Whole Russet Potatoes , 5 lb Bag",
+          "searchText": "potatoes",
+          "preferred_id": "5N1ZSS2FQFPH",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "fresh",
+            "whole",
+            "russet",
+            "potatoes"
+          ],
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 4.49,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Papa Yukon Gold 5lb",
+          "brand_name": "Papa Yukon Gold 5lb",
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 2.5,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "PAPA AMARILLA DE US O CANADA 5LB",
+          "brand_name": "PAPA AMARILLA DE US O CANADA 5LB",
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 2.47,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Fresh Whole Russet Potatoes , 5 lb Bag",
+          "brand_name": "Fresh Whole Russet Potatoes , 5 lb Bag",
+          "base_qty": 80.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "dry_beans_12",
+      "display_name": "Dry Beans",
+      "parent_category": null,
+      "searchText": "dry beans",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Fieldy Dry Beans, Black, 16oz",
+          "searchText": "dry beans",
+          "preferred_id": "9a3dff11-070e-48ae-a92d-b00a00f370cf",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "fieldy",
+            "dry",
+            "beans",
+            "black"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "GOYA HABICHUELAS ROSADAS SECAS 16OZ",
+          "searchText": "dry beans",
+          "preferred_id": "pueblo_63728844",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "goya",
+            "habichuelas",
+            "rosadas",
+            "secas"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Great Value Pinto Beans, 32 oz",
+          "searchText": "dry beans",
+          "preferred_id": "16B0ZJEC1PVN",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "great",
+            "value",
+            "pinto",
+            "beans"
+          ],
+          "base_qty": 32.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 4.05,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Fieldy Dry Beans, Black, 16oz",
+          "brand_name": "Fieldy Dry Beans, Black, 16oz",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 1.79,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "GOYA HABICHUELAS ROSADAS SECAS 16OZ",
+          "brand_name": "GOYA HABICHUELAS ROSADAS SECAS 16OZ",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 1.98,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Great Value Pinto Beans, 32 oz",
+          "brand_name": "Great Value Pinto Beans, 32 oz",
+          "base_qty": 32.0,
+          "base_unit": "oz"
+        }
+      }
+    },
+    {
+      "item_key": "ground_meat_13",
+      "display_name": "Ground Meat",
+      "parent_category": null,
+      "searchText": "impossible meat",
+      "unit_type": "weight",
+      "default_base_qty": 16.0,
+      "default_base_unit": "oz",
+      "in_basket": true,
+      "store_specs": {
+        "freshmart_807": {
+          "brand_name": "Beyond Plant-Based Ground Beef, 16 oz (1 lb) 452 g",
+          "searchText": "beyond beef",
+          "preferred_id": "23ba425c-b607-4ec9-96f7-b00a00f37229",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "beyond",
+            "plant",
+            "based",
+            "ground"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "brand_name": "BEYOND MEAT PLANT BASED GROUND BEEF PACK 16 OZ",
+          "searchText": "beyond beef",
+          "preferred_id": "pueblo_34337416",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "beyond",
+            "meat",
+            "plant",
+            "based"
+          ],
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "brand_name": "Impossible® Ground Beef Meat From Plants, 12 oz",
+          "searchText": "impossible meat",
+          "preferred_id": "6MMQVV6BGD50",
+          "upc_or_plu": "",
+          "match_name_contains": [
+            "impossible",
+            "ground",
+            "beef",
+            "meat"
+          ],
+          "base_qty": 12.0,
+          "base_unit": "oz"
+        }
+      },
+      "prices": {
+        "freshmart_807": {
+          "price": 8.99,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Beyond Plant-Based Ground Beef, 16 oz (1 lb) 452 g",
+          "brand_name": "Beyond Plant-Based Ground Beef, 16 oz (1 lb) 452 g",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "pueblo": {
+          "price": 11.29,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "BEYOND MEAT PLANT BASED GROUND BEEF PACK 16 OZ",
+          "brand_name": "BEYOND MEAT PLANT BASED GROUND BEEF PACK 16 OZ",
+          "base_qty": 16.0,
+          "base_unit": "oz"
+        },
+        "walmart_isabela": {
+          "price": 6.78,
+          "salePrice": null,
+          "inStock": true,
+          "matchedBy": "confirmed_search",
+          "matchedName": "Impossible® Ground Beef Meat From Plants, 12 oz",
+          "brand_name": "Impossible® Ground Beef Meat From Plants, 12 oz",
+          "base_qty": 12.0,
+          "base_unit": "oz"
+        }
+      }
     }
   ]
 }
